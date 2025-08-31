@@ -109,7 +109,7 @@ class _CarSalesAdScreenState extends State<CarSalesAdScreen> {
 
     if (validationErrors.isNotEmpty) {
       String errorMessage =
-          "${"s.please_fill_required_fields"}: ${validationErrors.join(', ')}.";
+          "${"please_fill_required_fields"}: ${validationErrors.join(', ')}.";
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(errorMessage), backgroundColor: Colors.orange));
       return;

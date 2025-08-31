@@ -16,4 +16,21 @@ class MyAdsRepository {
     
     throw Exception('Failed to parse MyAdsResponse');
   }
+
+
+  Future<void> activateOffer({
+    required String token,
+    required int adId,
+    required String categorySlug,
+    required int days,
+  }) async {
+    final body = {
+      'ad_id': adId,
+      'category_slug': categorySlug,
+      'days': days,
+    };
+    
+    // استخدم دالة 'post' الموجودة في ApiService
+    await _apiService.post('/api/offers-box/activate', data: body, token: token);
+  }
 }

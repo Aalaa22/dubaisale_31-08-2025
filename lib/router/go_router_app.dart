@@ -153,7 +153,7 @@ GoRouter createRouter({
       GoRoute(path: '/home', builder: (context, state) => HomeScreen()),
       GoRoute(path: '/favorite', builder: (context, state) => FavoriteScreen()),
       GoRoute(path: '/postad', builder: (context, state) => PostAdScreen()),
-      GoRoute(path: '/profile', builder: (context, state) => ProfileScreen()),
+     // GoRoute(path: '/profile', builder: (context, state) => ProfileScreen()),
       GoRoute(path: '/editprofile', builder: (context, state) => EditProfile()),
        GoRoute(
         // استخدمنا هنا المسار الرئيسي الصحيح

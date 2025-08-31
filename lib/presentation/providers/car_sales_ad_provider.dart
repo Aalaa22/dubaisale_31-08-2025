@@ -333,8 +333,8 @@ class CarAdProvider with ChangeNotifier {
   //   return true;
   // }
 
- Future<void> fetchTopDealerAds() async {
-        if (_topDealerAds.isNotEmpty) return;
+ Future<void> fetchTopDealerAds({bool forceRefresh = false}) async {
+        if (!forceRefresh && _topDealerAds.isNotEmpty) return;
         _isLoadingTopDealers = true;
         safeNotifyListeners();
         try {
@@ -358,8 +358,8 @@ class CarAdProvider with ChangeNotifier {
   }
   
   String getSearchValidationMessage(S s) {
-    if (_selectedMake == null) return "s.please_select_make";
-    if (_selectedMake!.id > 0 && _models.isNotEmpty && _selectedModel == null) return "s.please_select_model";
+    if (_selectedMake == null) return "please_select_make";
+    if (_selectedMake!.id > 0 && _models.isNotEmpty && _selectedModel == null) return "please_select_model";
     return ""; // No error
   }
 

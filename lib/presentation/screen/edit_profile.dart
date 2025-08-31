@@ -241,29 +241,26 @@ class _EditProfileState extends State<EditProfile> {
 
   /// Builds the "Upload Your Logo" button.
   Widget _buildUploadButton() {
-    return GestureDetector(
-     onTap: _pickLogoImage,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        decoration: BoxDecoration(
-          border: Border.all(color: const Color.fromRGBO(8, 194, 201, 1)),
-          borderRadius: BorderRadius.circular(8),
-          color: Colors.grey[50],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.camera_alt, color: KTextColor),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                S.of(context).uploadYourLogo,
-                style: const TextStyle(color: KTextColor, fontSize: 15, fontWeight: FontWeight.w500),
-              ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color.fromRGBO(8, 194, 201, 1)),
+        borderRadius: BorderRadius.circular(8),
+        color: Colors.grey[50],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.camera_alt, color: KTextColor),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              S.of(context).uploadYourLogo,
+              style: const TextStyle(color: KTextColor, fontSize: 15, fontWeight: FontWeight.w500),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -350,7 +347,7 @@ class _EditProfileState extends State<EditProfile> {
   /// Builds a read-only text field that shows the edit popup on tap.
   Widget _buildEditableField(TextEditingController controller, VoidCallback onEdit, {bool isPassword = false}) {
     return GestureDetector(
-      onTap: () => _showEditPopup(onEdit),
+     // onTap: () => _showEditPopup(onEdit),
       child: AbsorbPointer(
         child: TextFormField(
           controller: controller,

@@ -108,39 +108,116 @@ class _CarSalesScreenState extends State<CarSalesScreen> with AutomaticKeepAlive
               if (b.createdAt == null) return -1;
               return DateTime.parse(b.createdAt!).compareTo(DateTime.parse(a.createdAt!));
             });
-            return Column(
+            return Stack(
               children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
-                  child: Column(
-                    children: [
-                       GestureDetector(onTap: () => context.pop(), child: Row(children: [Icon(Icons.arrow_back_ios, color: KTextColor, size: 17.sp), Transform.translate(offset: Offset(-3.w, 0), child: Text( s.back, style: TextStyle( fontSize: 14.sp, fontWeight: FontWeight.w500, color: KTextColor)) )])),
-                        SizedBox(height: 3.h),
-                        Center(child: Text(s.carsales, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 24.sp, color: KTextColor))),
-                        SizedBox(height: 8.h),
-                        _buildFiltersRow(s, provider),
-                        SizedBox(height: 4.h),
-                        _buildSortBar(s, allAds.length),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () async => provider.applyAndFetchAds(initialFilters: widget.initialFilters),
-                    child: provider.isLoadingAds && allAds.isEmpty
-                      ? const Center(child: CircularProgressIndicator())
-                      : provider.loadAdsError != null && allAds.isEmpty
-                          ? Center(child: Text("Error: ${provider.loadAdsError}"))
-                          : allAds.isEmpty
-                              ? Center(child: Text("No ads found."))
-                              : ListView.builder(
-                                  key: const PageStorageKey('car_sales_list'),
-                                  controller: _scrollController,
-                                  itemCount: allAds.length,
-                                  itemBuilder: (context, index) => _buildCard(allAds[index])
+                RefreshIndicator(
+                  onRefresh: () async => provider.applyAndFetchAds(initialFilters: widget.initialFilters),
+                  child: SingleChildScrollView(
+                    key: const PageStorageKey('car_sales_scroll'),
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 10.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 18.w),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GestureDetector(
+                                onTap: () => context.pop(),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.arrow_back_ios, color: KTextColor, size: 17.sp),
+                                    Transform.translate(
+                                      offset: Offset(-3.w, 0),
+                                      child: Text(s.back, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: KTextColor)),
+                                    ),
+                                  ],
                                 ),
+                              ),
+                              SizedBox(height: 3.h),
+                              Center(
+                                child: Text(
+                                  s.carsales,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 24.sp,
+                                    color: KTextColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 18.w),
+                          child: _buildFiltersRow(s, provider),
+                        ),
+                        SizedBox(height: 4.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 18.w),
+                          child: _buildSortBar(s, allAds.length),
+                        ),
+                        SizedBox(height: 5.h),
+                        ...allAds.map(_buildCard).toList(),
+                        if (provider.isLoadingAds && allAds.isEmpty)
+                          const Center(child: Padding(
+                            padding: EdgeInsets.all(20.0),
+                            child: CircularProgressIndicator(),
+                          )),
+                        if (provider.loadAdsError != null && allAds.isEmpty)
+                          Center(child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Text("Error: ${provider.loadAdsError}"),
+                          )),
+                        if (allAds.isEmpty && !provider.isLoadingAds && provider.loadAdsError == null)
+                          Center(child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Text("No ads found."),
+                          )),
+                      ],
+                    ),
                   ),
                 ),
+                
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  top: _showFloatingFilterBar ? 0 : -160.h,
+                  left: 0,
+                  right: 0,
+                  child: Material(
+                    elevation: 6,
+                    color: Colors.white,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Colors.grey.shade300))),
+                      child: Column(
+                        children: [
+                          GestureDetector(
+                            onTap: () => context.pop(),
+                            child: Row(
+                              children: [
+                                Icon(Icons.arrow_back_ios, color: KTextColor, size: 17.sp),
+                                Transform.translate(
+                                  offset: Offset(-3.w, 0),
+                                  child: Text(s.back, style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500, color: KTextColor)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          _buildFiltersRow(s, provider),
+                          SizedBox(height: 4.h),
+                          _buildSortBar(s, allAds.length),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
               ],
             );
           },
@@ -381,7 +458,7 @@ class AdCardItemAdapter implements FavoriteItemInterface {
 }
 
 Widget _buildGenericMultiSelectField<T>(BuildContext context, String title, List<T> selectedValues, List<T> allItems, Function(List<T>) onConfirm, {required String Function(T) displayNamer, bool isLoading = false, bool isFilter = true}) {
-  String displayText = isLoading ? "S.of(context).loading" : selectedValues.isEmpty ? title : selectedValues.map(displayNamer).join(', ');
+  String displayText = isLoading ? "loading" : selectedValues.isEmpty ? title : selectedValues.map(displayNamer).join(', ');
   return GestureDetector(
     onTap: isLoading ? null : () async {
       final result = await showModalBottomSheet<List<T>>(context: context, isScrollControlled: true, builder: (context) => _GenericMultiSelectBottomSheet(title: title, items: allItems, initialSelection: selectedValues, displayNamer: displayNamer));

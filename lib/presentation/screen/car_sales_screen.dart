@@ -33,10 +33,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _refreshData();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Always refresh data when dependencies change
+    _refreshData();
+  }
+
+  void _refreshData() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<CarAdProvider>(context, listen: false);
       provider.fetchMakes();
-      provider.fetchTopDealerAds();
+      provider.fetchTopDealerAds(forceRefresh: true);
     });
   }
 
@@ -433,7 +444,7 @@ Widget _buildSingleSelectField<T>(BuildContext context, String title,
     {required String Function(T) displayNamer, bool isLoading = false}) {
   final s = S.of(context);
   String displayText = isLoading
-      ? "s.loading"
+      ? "loading"
       : selectedValue == null
           ? title
           : displayNamer(selectedValue);

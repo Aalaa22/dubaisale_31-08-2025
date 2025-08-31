@@ -176,6 +176,10 @@ class AuthProvider with ChangeNotifier {
           whatsapp: whatsapp, advertiserName: advertiserName, advertiserType: advertiserType
       );
       _user = updatedUser;
+      
+      // Refresh user profile from server to ensure we have latest data
+      await fetchUserProfile();
+      
       return true;
     } catch (e) {
       _updateError = e.toString();

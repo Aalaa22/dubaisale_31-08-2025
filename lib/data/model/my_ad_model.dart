@@ -11,7 +11,7 @@ class MyAdModel {
   final String? make;
   final String? model;
   final String? trim;
-
+  final String categorySlug;
   MyAdModel({
     required this.id,
     required this.title,
@@ -21,6 +21,7 @@ class MyAdModel {
     required this.status,
     required this.category,
     required this.createdAt,
+    required this.categorySlug,
     this.make,
     this.model,
     this.trim,
@@ -38,7 +39,7 @@ class MyAdModel {
       createdAt: json['created_at'],
       make: json['make']?.toString(),
       model: json['model']?.toString(),
-      trim: json['trim']?.toString(),
+      categorySlug: json['category_slug']?.toString() ?? '',
     );
   }
 }

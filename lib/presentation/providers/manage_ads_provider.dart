@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:advertising_app/data/model/my_ad_model.dart';
 import 'package:advertising_app/data/repository/manage_ads_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:intl/intl.dart';
@@ -157,5 +158,56 @@ class MyAdsProvider with ChangeNotifier {
     }
     
     return titleParts.join(' - ');
+  }
+
+
+    // +++ أضف هذه الحالات الجديدة +++
+  bool _isActivatingOffer = false;
+  String? _activationError;
+  int? _activatingAdId; // لتحديد أي إعلان يتم تفعيله
+
+  bool get isActivatingOffer => _isActivatingOffer;
+  String? get activationError => _activationError;
+  int? get activatingAdId => _activatingAdId;
+
+
+  // ... (بقية الدوال تبقى كما هي)
+
+
+  // +++ أضف هذه الدالة الجديدة +++
+  Future<bool> activateOffer({
+    required int adId,
+    required String categorySlug,
+    required int days,
+  }) async {
+    _isActivatingOffer = true;
+    _activationError = null;
+    _activatingAdId = adId; // حدد الإعلان الحالي
+    notifyListeners();
+
+    try {
+      final token = await const FlutterSecureStorage().read(key: 'auth_token');
+      if (token == null) throw Exception('Token not found');
+      
+      await _myAdsRepository.activateOffer(
+        token: token,
+        adId: adId,
+        categorySlug: categorySlug,
+        days: days,
+      );
+      
+      // بعد النجاح، يمكنك إعادة تحميل الإعلانات لتحديث حالتها
+      await fetchMyAds();
+      return true;
+
+    } catch (e) {
+      _activationError = e.toString();
+      if (kDebugMode) print("Error activating offer: $e");
+      return false;
+    } finally {
+      _isActivatingOffer = false;
+      _activatingAdId = null; // أعد تعيين ID الإعلان
+      notifyListeners();
+    }
   }
 }

@@ -41,12 +41,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     // جلب البيانات وملء الحقول فور فتح الشاشة
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final authProvider = context.read<AuthProvider>();
-      authProvider.fetchUserProfile().then((_) {
-        if (mounted && authProvider.user != null) {
-          _updateTextFields(authProvider.user!);
-        }
-      });
+      _refreshProfileData();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Refresh data when screen becomes visible again
+    _refreshProfileData();
+  }
+
+  void _refreshProfileData() {
+    final authProvider = context.read<AuthProvider>();
+    authProvider.fetchUserProfile().then((_) {
+      if (mounted && authProvider.user != null) {
+        _updateTextFields(authProvider.user!);
+      }
     });
   }
 
@@ -285,6 +296,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (!mounted) return;
     if (profileSuccess && passwordSuccess) {
+       // Refresh user data after successful update
+       await provider.fetchUserProfile();
        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved successfully!'), backgroundColor: Colors.green));
        context.pop();
     } else {
@@ -399,27 +412,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Text(S.of(context).address, style: TextStyle(color: KTextColor, fontSize: 16.sp, fontWeight: FontWeight.w500), overflow: TextOverflow.ellipsis),
                             const SizedBox(height: 5),
                             
-                            _buildMapSection(context),
+                           _buildMapSection(context),
                             
                             const SizedBox(height: 10),
-                            
                   
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: Container(
-                      height: 120,
-                      width: 120,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(60),
-                        border: Border.all(color: const Color.fromRGBO(8, 194, 201, 1), width: 2),
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.person, size: 50, color: Color.fromRGBO(8, 194, 201, 1)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  // Padding(
+                  //   padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  //   child: Container(
+                  //     height: 120,
+                  //     width: 120,
+                  //     decoration: BoxDecoration(
+                  //       color: Colors.grey[200],
+                  //       borderRadius: BorderRadius.circular(60),
+                  //       border: Border.all(color: const Color.fromRGBO(8, 194, 201, 1), width: 2),
+                  //     ),
+                  //     child: const Center(
+                  //       child: Icon(Icons.person, size: 50, color: Color.fromRGBO(8, 194, 201, 1)),
+                  //     ),
+                  //   ),
+                  // ),
+                  // const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Row(
@@ -445,7 +457,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
    Widget _buildLabel(String text) => Padding(padding: const EdgeInsets.symmetric(vertical: 4.0), child: Text(text, style: TextStyle(color: KTextColor, fontWeight: FontWeight.w500, fontSize: 16.sp)));
-  Widget _buildMapSection(BuildContext context) => const SizedBox(height: 200, child: Center(child: Text("Map Placeholder")));
+  Widget _buildMapSection(BuildContext context) {
+    return SizedBox(
+      height: 320,
+      width: double.infinity,
+      child: Stack(
+        children: [
+          Positioned.fill(child: Image.asset('assets/images/map.png', fit: BoxFit.cover)),
+          const Positioned(top: 130, left: 0, right: 0, child: Icon(Icons.location_pin, color: Colors.red, size: 40)),
+          Positioned(
+            bottom: 30,
+            left: 20,
+            right: 20,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.location_on_outlined, color: Colors.white, size: 26),
+              label: Text(S.of(context).locateMe, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 16)),
+              onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF01547E),
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   
     Widget _buildUploadButton() {
     return GestureDetector(
